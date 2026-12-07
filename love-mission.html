@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do You Love Me? 💗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink: #ff6fa5;
+    --pink-deep: #ff2e7e;
+    --purple: #b35bff;
+    --gold: #ffd36e;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0; padding:0;
+    width:100%; height:100%;
+    overflow-x:hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    cursor:none; /* custom cursor takes over */
+  }
+
+  body{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+    background: linear-gradient(-45deg, #ff6fa5, #b35bff, #ff2e7e, #ffd36e, #ff6fa5);
+    background-size: 400% 400%;
+    animation: bgShift 12s ease infinite;
+    padding: 40px 20px;
+  }
+
+  @keyframes bgShift{
+    0%{ background-position:0% 50%; }
+    50%{ background-position:100% 50%; }
+    100%{ background-position:0% 50%; }
+  }
+
+  /* soft floating glow blobs for extra depth */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter: blur(60px);
+    opacity:.45;
+    pointer-events:none;
+    z-index:0;
+    animation: floatBlob 14s ease-in-out infinite;
+  }
+  .blob.b1{ width:280px; height:280px; background:#fff2; top:-60px; left:-60px; animation-delay:0s; }
+  .blob.b2{ width:340px; height:340px; background:#fff3; bottom:-100px; right:-80px; animation-delay:3s; }
+  .blob.b3{ width:220px; height:220px; background:#fff2; top:40%; right:10%; animation-delay:6s; }
+
+  @keyframes floatBlob{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(30px,-40px) scale(1.15); }
+  }
+
+  /* ---------------- Cursor spotlight glow ---------------- */
+  #spotlight{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    z-index:1;
+    background: radial-gradient(circle 260px at 50% 50%, rgba(255,255,255,0.16), transparent 70%);
+    transform: translate(-50%,-50%);
+    mix-blend-mode: overlay;
+  }
+
+  /* ---------------- Cursor sparkle trail ---------------- */
+  .trail-particle{
+    position:fixed;
+    top:0; left:0;
+    pointer-events:none;
+    z-index:9997;
+    font-size: 14px;
+    animation: trailFade 0.7s ease-out forwards;
+    transform: translate(-50%,-50%);
+  }
+  @keyframes trailFade{
+    0%{ opacity:0.9; transform: translate(-50%,-50%) scale(1); }
+    100%{ opacity:0; transform: translate(-50%,-50%) scale(0.3) translateY(-14px); }
+  }
+
+  /* ---------------- Love Certificate ---------------- */
+  #certOverlay{
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(20, 6, 20, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    gap: 24px;
+    padding: 40px 16px 30px;
+    z-index: 8000;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .35s ease;
+    overflow-y: auto;
+  }
+  #certOverlay.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .certificate{
+    position:relative;
+    width:100%;
+    max-width: 580px;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,211,110,0.22), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(255,143,179,0.15), transparent 50%),
+      linear-gradient(160deg, #fff8ec 0%, #fdeedd 55%, #fbe3d6 100%);
+    border-radius: 14px;
+    padding: 56px 40px 40px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,211,110,0.4);
+    border: 3px double #d8a857;
+    outline: 1px solid rgba(255,255,255,0.6);
+    outline-offset: -12px;
+    text-align:center;
+    color: #5a3a1e;
+    transform: scale(0.85) translateY(20px);
+    opacity:0;
+    transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .35s ease;
+  }
+  #certOverlay.active .certificate{
+    transform: scale(1) translateY(0);
+    opacity:1;
+  }
+
+  /* gold ornate corner flourishes */
+  .certificate::before,
+  .certificate::after{
+    content:"❦";
+    position:absolute;
+    font-size: 1.4rem;
+    color:#d8a857;
+    opacity:0.85;
+  }
+  .certificate::before{ top:14px; left:16px; }
+  .certificate::after{ bottom:14px; right:16px; transform: rotate(180deg); }
+
+  .cert-corner{
+    position:absolute;
+    width:30px; height:30px;
+    border: 2px solid #d8a857;
+    opacity:0.9;
+  }
+  .cert-corner.tr{ top:12px; right:14px; border-left:none; border-bottom:none; }
+  .cert-corner.bl{ bottom:12px; left:14px; border-right:none; border-top:none; }
+
+  /* ribbon bow overlapping the top edge */
+  .cert-ribbon{
+    position:absolute;
+    top:-30px;
+    left:50%;
+    transform: translateX(-50%);
+    font-size: 3.4rem;
+    line-height:1;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
+    animation: ribbonSettle .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes ribbonSettle{
+    0%{ transform: translateX(-50%) translateY(-14px) rotate(-8deg); opacity:0; }
+    100%{ transform: translateX(-50%) translateY(0) rotate(0deg); opacity:1; }
+  }
+
+  .cert-heading-small{
+    display:block;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 4px;
+    color: #b3316b;
+    margin-bottom: 2px;
+  }
+
+  .cert-heading{
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    font-size: 2.5rem;
+    letter-spacing: 0.5px;
+    color: #8a4b1f;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.5);
+    margin-bottom: 2px;
+  }
+
+  .cert-rule{
+    width: 100px;
+    height: 3px;
+    margin: 10px auto 18px;
+    background: linear-gradient(90deg, transparent, #d8a857, transparent);
+    border-radius: 3px;
+  }
+
+  .cert-sub{
+    font-size: 0.95rem;
+    color: #7a5a3a;
+    margin-bottom: 14px;
+  }
+  .cert-sub2{
+    font-size: 1.05rem;
+    font-weight:700;
+    color: #b3316b;
+    margin: 4px 0 18px;
+  }
+
+  .cert-names{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 6px 0 10px;
+  }
+
+  .cert-name-field{
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+  }
+
+  .cert-input{
+    font-family: 'Dancing Script', 'Brush Script MT', cursive;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #b3316b;
+    background: rgba(255,255,255,0.4);
+    border: none;
+    border-bottom: 2px solid #d8a857;
+    border-radius: 6px 6px 0 0;
+    text-align:center;
+    padding: 4px 26px 6px 10px;
+    width: 170px;
+    max-width: 42vw;
+    cursor: text;
+    outline: none;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .cert-input::placeholder{ color: rgba(179,49,107,0.4); font-family: 'Dancing Script', cursive; }
+  .cert-input:focus{ border-bottom-color: #ff2e7e; background: rgba(255,255,255,0.7); }
+
+  .cert-pencil{
+    position:absolute;
+    right:4px;
+    font-size: 0.85rem;
+    opacity:0.55;
+    pointer-events:none;
+  }
+
+  .cert-heart-divider{ font-size: 1.3rem; }
+
+  .cert-message{
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #6b4a2a;
+    max-width: 420px;
+    margin: 4px auto 18px;
+  }
+
+  .cert-issued{
+    font-size: 0.85rem;
+    color: #8a6a42;
+    margin-bottom: 6px;
+  }
+  .cert-issued b{ color:#8a4b1f; }
+
+  /* wax-seal style medallion, bottom-left */
+  .cert-seal-badge{
+    position:absolute;
+    left: 24px;
+    bottom: 22px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    width: 92px;
+  }
+  .seal-circle{
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe4b0, #d8a857 55%, #a9762f 100%);
+    border: 3px solid #fff6e5;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.3), inset 0 0 0 2px rgba(255,255,255,0.3);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:#5a2a12;
+  }
+  .seal-circle .seal-heart{ font-size: 1.3rem; line-height:1; }
+  .seal-circle .seal-text{
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-align:center;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+  .seal-ribbon-tails{
+    width: 60px;
+    height: 26px;
+    margin-top: -4px;
+    background: linear-gradient(180deg, #ff2e7e, #b3316b);
+    clip-path: polygon(0% 0%, 100% 0%, 78% 100%, 50% 78%, 22% 100%);
+  }
+
+  /* rotated ink-stamp text, bottom-right */
+  .cert-stamp{
+    position:absolute;
+    right: 28px;
+    bottom: 30px;
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: rgba(179,49,107,0.55);
+    border: 2px solid rgba(179,49,107,0.4);
+    border-radius: 8px;
+    padding: 4px 10px;
+    transform: rotate(-10deg);
+    line-height: 1.15;
+    text-align:center;
+  }
+
+  @media (max-width: 560px){
+    .cert-seal-badge{ position:static; margin: 16px auto 0; }
+    .cert-stamp{ position:static; margin: 12px auto 0; transform: rotate(0deg); display:inline-block; }
+  }
+
+  .cert-actions{
+    display:flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content:center;
+    max-width: 580px;
+    width:100%;
+  }
+
+  .cert-btn{
+    border:none;
+    border-radius: 999px;
+    padding: 14px 26px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-family: inherit;
+    color:#fff;
+    cursor:none;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+    white-space: nowrap;
+  }
+  .cert-btn:hover{ transform: scale(1.06); box-shadow: 0 14px 28px rgba(0,0,0,0.45); }
+  .cert-btn:active{ transform: scale(0.95); }
+
+  .cert-btn-pink{ background: linear-gradient(135deg, #ff8fb3, #ff2e7e); }
+  .cert-btn-purple{ background: linear-gradient(135deg, #b35bff, #7a3fe0); }
+  .cert-btn-gold{ background: linear-gradient(135deg, #ffd36e, #e0a83e); color:#5a3a1e; }
+
+  @media (max-width:480px){
+    .certificate{ padding: 50px 22px 34px; }
+    .cert-heading{ font-size: 1.9rem; }
+    .cert-input{ font-size: 1.3rem; width: 140px; }
+    .cert-btn{ padding: 13px 20px; font-size: 0.88rem; }
+  }
+
+  /* ---------------- Sound toggle ---------------- */
+  #soundToggle{
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.4);
+    color:#fff;
+    font-size: 1.2rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:none;
+    z-index: 9000;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    transition: transform .15s ease, background .2s ease;
+  }
+  #soundToggle:hover{ transform: scale(1.1); background: rgba(255,255,255,0.32); }
+  #soundToggle:active{ transform: scale(0.94); }
+
+  /* ---------------- Milestone achievement toast ---------------- */
+  .milestone-toast{
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px) scale(0.9);
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color:#fff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    z-index: 9500;
+    pointer-events:none;
+    opacity:0;
+    animation: milestonePop 2.4s ease forwards;
+    white-space: nowrap;
+  }
+  @keyframes milestonePop{
+    0%{ opacity:0; transform: translateX(-50%) translateY(-10px) scale(0.85); }
+    12%{ opacity:1; transform: translateX(-50%) translateY(0) scale(1.05); }
+    20%{ transform: translateX(-50%) translateY(0) scale(1); }
+    85%{ opacity:1; }
+    100%{ opacity:0; transform: translateX(-50%) translateY(-14px) scale(0.95); }
+  }
+
+  .no-punch{
+    animation: noPunch 0.28s ease;
+  }
+  @keyframes noPunch{
+    0%{ transform: scale(1); }
+    35%{ transform: scale(1.18); }
+    100%{ transform: scale(1); }
+  }
+
+  #yesBtn.yes-flash{
+    animation: yesFlash 0.5s ease;
+  }
+  @keyframes yesFlash{
+    0%{ filter: brightness(1); }
+    40%{ filter: brightness(1.6); }
+    100%{ filter: brightness(1); }
+  }
+
+  /* ---------- Custom Cursor ---------- */
+  #cursor-dot{
+    position:fixed;
+    top:0; left:0;
+    width:14px; height:14px;
+    border-radius:50%;
+    background: radial-gradient(circle, #ff0044 0%, #ff0044 60%, #ff004400 100%);
+    box-shadow: 0 0 12px 4px rgba(255,0,68,0.9), 0 0 24px 8px rgba(255,0,68,0.5);
+    pointer-events:none;
+    z-index:9999;
+    transform: translate(-50%,-50%);
+  }
+  #cursor-ring{
+    position:fixed;
+    top:0; left:0;
+    width:38px; height:38px;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,0.9);
+    box-shadow: 0 0 14px 3px rgba(255,255,255,0.7), inset 0 0 10px rgba(255,255,255,0.4);
+    pointer-events:none;
+    z-index:9998;
+    transform: translate(-50%,-50%);
+    transition: width .15s ease, height .15s ease, border-color .15s ease;
+  }
+  #cursor-ring.hover{
+    width:56px; height:56px;
+    border-color: var(--gold);
+    box-shadow: 0 0 22px 6px rgba(255,211,110,0.8);
+  }
+
+  /* ---------- Card ---------- */
+  body{ perspective: 1200px; }
+
+  .card{
+    position:relative;
+    z-index:2;
+    background: rgba(255,255,255,0.14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 28px;
+    padding: 58px 36px 38px;
+    max-width: 480px;
+    width:100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    transform-style: preserve-3d;
+    transition: transform .15s ease-out, box-shadow .15s ease-out;
+    will-change: transform;
+  }
+
+  /* ---------------- Ambient floating hearts (background) ---------------- */
+  .ambient-layer{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:1;
+  }
+  .ambient-heart{
+    position:absolute;
+    bottom:-40px;
+    opacity:0.55;
+    animation-name: ambientFloat;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 0 6px rgba(255,255,255,0.4));
+  }
+  @keyframes ambientFloat{
+    0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.6; }
+    90%{ opacity:0.5; }
+    100%{ transform: translateY(-110vh) translateX(var(--drift,20px)) rotate(360deg); opacity:0; }
+  }
+
+  /* ---------------- Love Meter ---------------- */
+  .meter-wrap{
+    margin-top: 22px;
+  }
+  .meter-label{
+    color: rgba(255,255,255,0.95);
+    font-size: 0.85rem;
+    font-weight:600;
+    margin-bottom: 6px;
+    min-height: 18px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .meter-track{
+    width:100%;
+    height:12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.25);
+    overflow:hidden;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .meter-fill{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background: linear-gradient(90deg, var(--gold), var(--pink-deep));
+    box-shadow: 0 0 12px rgba(255,211,110,0.8);
+    transition: width .4s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  /* ---------------- Dodge taunt text ---------------- */
+  .taunt{
+    position: fixed;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color:#fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    pointer-events:none;
+    z-index: 60;
+    animation: tauntPop 0.9s ease-out forwards;
+  }
+  @keyframes tauntPop{
+    0%{ transform: translate(-50%,-50%) scale(0.6); opacity:0; }
+    25%{ transform: translate(-50%,-70%) scale(1.15); opacity:1; }
+    100%{ transform: translate(-50%,-130%) scale(1); opacity:0; }
+  }
+
+  /* ---------------- Confetti ---------------- */
+  .confetti-piece{
+    position:absolute;
+    top:-20px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall{
+    0%{ transform: translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform: translateY(110vh) rotate(720deg); opacity:0.9; }
+  }
+
+  .shake{
+    animation: cardShake 0.4s ease;
+  }
+  @keyframes cardShake{
+    0%,100%{ transform: translateZ(0) rotate(0deg); }
+    25%{ transform: translateZ(0) rotate(-0.6deg); }
+    75%{ transform: translateZ(0) rotate(0.6deg); }
+  }
+
+  .cute-pic{
+    width:150px;
+    height:150px;
+    margin: -26px auto 18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .cute-pic .face{
+    font-size: 96px;
+    animation: bounce 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,0.25));
+  }
+  .cute-pic .sparkle{
+    position:absolute;
+    font-size:22px;
+    animation: sparkle 2.2s ease-in-out infinite;
+  }
+  .cute-pic .s1{ top:0; left:6px; animation-delay:0s; }
+  .cute-pic .s2{ top:10px; right:0; animation-delay:.6s; }
+  .cute-pic .s3{ bottom:6px; left:0; animation-delay:1.2s; }
+
+  @keyframes bounce{
+    0%,100%{ transform: translateY(0) rotate(-3deg); }
+    50%{ transform: translateY(-10px) rotate(3deg); }
+  }
+  @keyframes sparkle{
+    0%,100%{ opacity:.2; transform: scale(.7) rotate(0deg); }
+    50%{ opacity:1; transform: scale(1.2) rotate(20deg); }
+  }
+
+  h1{
+    color:#fff;
+    font-size: 1.9rem;
+    margin: 6px 0 6px;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.25);
+  }
+  p.sub{
+    color: rgba(255,255,255,0.92);
+    margin: 0 0 30px;
+    font-size: 1.02rem;
+  }
+
+  .btn-row{
+    display:flex;
+    gap: 20px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap: wrap;
+    position:relative;
+    min-height: 90px;
+  }
+
+  button{
+    border:none;
+    border-radius: 999px;
+    font-size: 1.1rem;
+    font-weight:700;
+    padding: 16px 34px;
+    cursor:none;
+    font-family: inherit;
+  }
+
+  #yesBtn{
+    background: linear-gradient(135deg, #ff8fb3, #ff2e7e);
+    color:#fff;
+    box-shadow: 0 10px 28px rgba(255,46,126,0.45);
+    transition: transform .18s ease, box-shadow .18s ease;
+    position: relative;
+  }
+  #yesBtn:hover{
+    transform: scale(1.08);
+    box-shadow: 0 14px 34px rgba(255,46,126,0.6);
+  }
+  #yesBtn:active{ transform: scale(0.96); }
+
+  #noBtn{
+    background: #ffffff;
+    color:#b3316b;
+    border: 2px solid #ffffff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 0 4px rgba(255,255,255,0.25);
+    position: fixed; /* becomes fixed once the game starts so it can roam the viewport */
+    transition: transform .12s ease, background .2s ease;
+    white-space: nowrap;
+    z-index: 50;
+  }
+
+  .yes-size-1{ font-size:1.25rem !important; padding:19px 40px !important; }
+  .yes-size-2{ font-size:1.45rem !important; padding:22px 48px !important; }
+  .yes-size-3{ font-size:1.7rem !important; padding:26px 58px !important; }
+
+  #result{
+    margin-top: 24px;
+    font-size: 1.3rem;
+    color:#fff;
+    font-weight:700;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    min-height: 30px;
+  }
+
+  .hearts-burst{
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:40;
+  }
+  .heart-piece{
+    position:absolute;
+    font-size: 22px;
+    animation: floatUp 3.2s ease-in forwards;
+    opacity:0.95;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform: translateY(-100vh) rotate(360deg); opacity:0; }
+  }
+
+  footer{
+    margin-top: 28px;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.85rem;
+    letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 480px){
+    .card{ padding: 34px 22px 28px; }
+    h1{ font-size: 1.55rem; }
+  }
+
+  @media (hover: none){
+    html,body{ cursor:auto; }
+    #cursor-dot, #cursor-ring{ display:none; }
+    button{ cursor:pointer; }
+  }
+
+#intro{position:fixed;inset:0;z-index:7000;display:grid;place-items:center;background:linear-gradient(135deg,#49154d,#b3316b,#ff8fb3);padding:20px;overflow:auto;cursor:auto}
+#intro[hidden]{display:none} .intro-card{width:min(100%,440px);padding:30px;border:1px solid #ffffff66;border-radius:28px;background:#ffffff20;box-shadow:0 20px 80px #30102b66;color:white;backdrop-filter:blur(15px)}
+.intro-card input,.intro-card textarea{display:block;width:100%;margin:12px 0;padding:14px;border:1px solid #ffffff88;border-radius:14px;background:#fff;color:#65234b;font:inherit;cursor:text}.intro-card button{cursor:pointer;background:#fff;color:#a42360;margin:6px;padding:12px 20px}.intro-card p{line-height:1.5}.envelope{font-size:85px;animation:bounce 2s infinite}.intro-card small{display:block;margin-top:12px}.intro-card label{display:block;text-align:left;font-weight:bold}.intro-card [hidden]{display:none} #declineBtn{background:transparent;color:white;font-size:.8rem;padding:8px;cursor:pointer;text-decoration:underline} #noBtn{position:relative} body{perspective:none} .certificate{flex-shrink:0} #certOverlay{justify-content:safe center} .cert-btn{cursor:pointer}
+@media print{body>*{display:none!important} #certOverlay{display:block!important;position:static;background:white;opacity:1;overflow:visible;padding:20px} #certOverlay .certificate{opacity:1;transform:none;margin:auto;box-shadow:none} .cert-actions{display:none!important} .cert-input{border:none} }
+</style>
+</head>
+<body>
+
+  <section id="intro"><div class="intro-card"><div class="envelope">💌</div><h1 id="introTitle">A little love mission</h1><p id="introText">Create a secret invitation for someone special.</p><form id="inviteForm"><label>Your name<input id="sender" required maxlength="22" placeholder="Your name"></label><label>Their name<input id="recipient" required maxlength="22" placeholder="Their name"></label><label>Secret message (optional)<textarea id="secret" maxlength="180" placeholder="Something only they would understand..."></textarea></label><button type="submit">Seal my letter 💌</button></form><div id="letterActions" hidden><button id="openLetter">Open the letter 💗</button><button id="copyInvite">Copy invitation link 🔗</button><small id="inviteStatus" aria-live="polite"></small></div></div></section>
+<button id="soundToggle" aria-label="Toggle sound">🔊</button>
+
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="ambient-layer" id="ambientLayer"></div>
+
+  <div id="spotlight"></div>
+
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <div class="card" id="card">
+    <div class="cute-pic">
+      <span class="sparkle s1">✨</span>
+      <span class="sparkle s2">💫</span>
+      <span class="sparkle s3">✨</span>
+      <span class="face">🥺💗</span>
+    </div>
+
+    <h1 id="question">Do you love me?</h1>
+    <p class="sub">Pick wisely... one of these buttons is a little shy 🙈</p>
+
+    <div class="btn-row" id="btnRow">
+      <button id="yesBtn" onclick="sayYes()">YES ❤️</button>
+      <button id="noBtn">NO 😭</button>
+    </div>
+
+    <div class="meter-wrap">
+      <div class="meter-label" id="meterLabel">Love Meter: 0%</div>
+      <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+    </div>
+
+    <div id="result" aria-live="polite"></div><button id="declineBtn">Skip / not my thing</button>
+  </div>
+
+  <footer>made with 💗 by JEET BANERJEE</footer>
+
+  <div class="hearts-burst" id="heartsBurst"></div>
+
+  <div id="certOverlay">
+    <div class="certificate" id="certificate">
+      <div class="cert-ribbon">🎀</div>
+      <div class="cert-corner tr"></div>
+      <div class="cert-corner bl"></div>
+
+      <span class="cert-heading-small">OFFICIAL</span>
+      <div class="cert-heading">Love Certificate</div>
+      <div class="cert-rule"></div>
+
+      <div class="cert-sub">This is to certify that</div>
+
+      <div class="cert-names">
+        <div class="cert-name-field">
+          <input type="text" id="certFrom" class="cert-input" placeholder="Your Name" maxlength="22" autocomplete="off">
+          <span class="cert-pencil">✏️</span>
+        </div>
+        <span class="cert-heart-divider">💗</span>
+        <div class="cert-name-field">
+          <input type="text" id="certTo" class="cert-input" placeholder="Their Name" maxlength="22" autocomplete="off">
+          <span class="cert-pencil">✏️</span>
+        </div>
+      </div>
+
+      <div class="cert-sub2">are officially in love! 💞</div>
+
+      <div class="cert-message">
+        No distance, no time, no circumstance can change what we feel.<br>
+        Today, tomorrow, and always... it's you &amp; me. ❤️
+      </div>
+
+      <div class="cert-issued">📅 Issued on <b id="certDate"></b> · No. <span id="certId">0001</span></div>
+
+      <div class="cert-seal-badge">
+        <div class="seal-circle">
+          <span class="seal-heart">💖</span>
+          <span class="seal-text">TRUE LOVE<br>FOREVER</span>
+        </div>
+        <div class="seal-ribbon-tails"></div>
+      </div>
+
+      <div class="cert-stamp">Together<br>Always</div>
+    </div>
+
+    <div class="cert-actions">
+      <button class="cert-btn cert-btn-pink" id="playAgainBtn">🔄 Play Again</button>
+      <button class="cert-btn cert-btn-purple" id="shareLoveBtn">🔗 Share This Love</button>
+      <button class="cert-btn cert-btn-gold" id="printCert">🖨️ Save / Print</button><button class="cert-btn cert-btn-gold" id="changeNamesBtn">✏️ Change Names</button>
+    </div>
+  </div>
+
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- Sound engine (synthesized, no external files) ---------------- */
+  var audioCtx = null;
+  var soundOn = true;
+  var soundToggle = document.getElementById('soundToggle');
+
+  function getAudioCtx(){
+    if (!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  // Plays one tone: frequency in Hz, duration in seconds, waveform type, peak volume.
+  function tone(freq, duration, type, peakVol, delay){
+    if (!soundOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var startAt = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, startAt);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakVol || 0.2), startAt + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + duration + 0.05);
+  }
+
+  // Quick descending "whoosh" — NO button dodging away.
+  function playDodgeSound(){
+    if (!soundOn) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    var startAt = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(620, startAt);
+    osc.frequency.exponentialRampToValueAtTime(180, startAt + 0.16);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.14, startAt + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + 0.2);
+  }
+
+  // Soft pop for taunts / small UI moments.
+  function playPopSound(){
+    tone(520, 0.09, 'sine', 0.12);
+  }
+
+  // Gentle hover tick.
+  function playHoverTick(){
+    tone(880, 0.05, 'sine', 0.05);
+  }
+
+  // Cheerful ascending chime for YES.
+  function playYesFanfare(){
+    if (!soundOn) return;
+    var notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    notes.forEach(function(freq, i){
+      tone(freq, 0.32, 'triangle', 0.16, i * 0.09);
+    });
+  }
+
+  // Bright little sparkle chime for milestones.
+  function playMilestoneChime(){
+    tone(784, 0.18, 'sine', 0.14, 0);
+    tone(988, 0.22, 'sine', 0.13, 0.09);
+  }
+
+  soundToggle.addEventListener('click', function(){
+    soundOn = !soundOn;
+    soundToggle.textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn){
+      getAudioCtx();
+      playPopSound();
+    }
+  });
+
+  function unlockAudioOnce(){
+    getAudioCtx();
+    document.removeEventListener('pointerdown', unlockAudioOnce);
+    document.removeEventListener('keydown', unlockAudioOnce);
+    document.removeEventListener('touchstart', unlockAudioOnce);
+  }
+  document.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+  document.addEventListener('keydown', unlockAudioOnce, { once: true });
+  document.addEventListener('touchstart', unlockAudioOnce, { once: true });
+
+  /* ---------------- Custom glowing cursor ---------------- */
+  var dot = document.getElementById('cursor-dot');
+  var ring = document.getElementById('cursor-ring');
+  var mouseX = window.innerWidth / 2;
+  var mouseY = window.innerHeight / 2;
+  var ringX = mouseX, ringY = mouseY;
+
+  var spotlight = document.getElementById('spotlight');
+  var lastTrailTime = 0;
+  var trailEmojis = ['✨','💫','💗'];
+
+  document.addEventListener('mousemove', function(e){
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+    spotlight.style.left = mouseX + 'px';
+    spotlight.style.top = mouseY + 'px';
+
+    var now = Date.now();
+    if (now - lastTrailTime > 55){
+      lastTrailTime = now;
+      spawnTrailParticle(mouseX, mouseY);
+    }
+  });
+
+  function spawnTrailParticle(x, y){
+    var p = document.createElement('span');
+    p.className = 'trail-particle';
+    p.textContent = trailEmojis[Math.floor(Math.random() * trailEmojis.length)];
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    document.body.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 720);
+  }
+
+  function animateRing(){
+    ringX += (mouseX - ringX) * 0.18;
+    ringY += (mouseY - ringY) * 0.18;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('button').forEach(function(btn){
+    btn.addEventListener('mouseenter', function(){ ring.classList.add('hover'); });
+    btn.addEventListener('mouseleave', function(){ ring.classList.remove('hover'); });
+  });
+  document.getElementById('yesBtn').addEventListener('mouseenter', function(){
+    playHoverTick();
+  });
+
+  /* ---------------- Card tilt (subtle 3D parallax) ---------------- */
+  var card = document.getElementById('card');
+  document.addEventListener('mousemove', function(e){
+    var rect = card.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var dx = (e.clientX - cx) / rect.width;
+    var dy = (e.clientY - cy) / rect.height;
+    var maxTilt = 7;
+    var rotY = Math.max(-maxTilt, Math.min(maxTilt, dx * maxTilt * 2));
+    var rotX = Math.max(-maxTilt, Math.min(maxTilt, -dy * maxTilt * 2));
+    card.style.transform = 'rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg)';
+  });
+  document.addEventListener('mouseleave', function(){
+    card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+  });
+
+  /* ---------------- Magnetic YES button ---------------- */
+  var MAGNET_RADIUS = 140;
+  var MAGNET_STRENGTH = 0.35;
+
+  document.addEventListener('mousemove', function(e){
+    var r = yesBtn.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height / 2;
+    var dx = e.clientX - cx;
+    var dy = e.clientY - cy;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < MAGNET_RADIUS){
+      var pull = (1 - dist / MAGNET_RADIUS) * MAGNET_STRENGTH;
+      var moveX = dx * pull;
+      var moveY = dy * pull;
+      var scale = 1 + (1 - dist / MAGNET_RADIUS) * 0.12;
+      yesBtn.style.transform = 'translate(' + moveX + 'px,' + moveY + 'px) scale(' + scale + ')';
+      yesBtn.style.boxShadow = '0 10px 32px rgba(255,46,126,0.65), 0 0 24px 6px rgba(255,143,179,0.5)';
+    } else {
+      yesBtn.style.transform = 'translate(0,0) scale(1)';
+      yesBtn.style.boxShadow = '0 10px 28px rgba(255,46,126,0.45)';
+    }
+  });
+  var ambientLayer = document.getElementById('ambientLayer');
+  var ambientEmojis = ['💗','💕','✨','💖','🌸'];
+  function spawnAmbientHeart(){
+    var span = document.createElement('span');
+    span.className = 'ambient-heart';
+    span.textContent = ambientEmojis[Math.floor(Math.random() * ambientEmojis.length)];
+    var startX = Math.random() * 100;
+    var size = 14 + Math.random() * 18;
+    var duration = 9 + Math.random() * 8;
+    var drift = (Math.random() * 120 - 60) + 'px';
+    span.style.left = startX + 'vw';
+    span.style.fontSize = size + 'px';
+    span.style.setProperty('--drift', drift);
+    span.style.animationDuration = duration + 's';
+    ambientLayer.appendChild(span);
+    setTimeout(function(){ span.remove(); }, duration * 1000 + 200);
+  }
+  for (var i = 0; i < 6; i++){
+    setTimeout(spawnAmbientHeart, i * 900);
+  }
+  setInterval(spawnAmbientHeart, 1400);
+
+  /* ---------------- NO button dodge logic ---------------- */
+  var noBtn = document.getElementById('noBtn');
+  var yesBtn = document.getElementById('yesBtn');
+  var btnRow = document.getElementById('btnRow');
+  var resultEl = document.getElementById('result');
+  var yesClicks = 0;
+
+  var SAFE_RADIUS = 110;   // how close the mouse can get before NO flees
+  var gameStarted = false;
+  var dodgeCount = 0;
+  var meterFill = document.getElementById('meterFill');
+  var meterLabel = document.getElementById('meterLabel');
+
+  var taunts = ['Nope! 😜','Catch me! 🏃','Not today! 😆','Too slow! ⚡','Nuh-uh! 🙅','Nice try! 😏','Almost! 😅','Missed me! 💨'];
+  var meterCaptions = [
+    'just getting started 💗',
+    'warming up... 💗',
+    'getting somewhere... 💕',
+    'ooh, close! 😳',
+    'so close I can feel it... 🥺',
+    'just say YES already! 😆'
+  ];
+
+  function spawnTaunt(x, y){
+    var t = document.createElement('div');
+    t.className = 'taunt';
+    t.textContent = taunts[Math.floor(Math.random() * taunts.length)];
+    t.style.left = x + 'px';
+    t.style.top = y + 'px';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 950);
+  }
+
+  function bumpMeter(){
+    dodgeCount++;
+    var pct = Math.min(90, dodgeCount * 7);
+    if(dodgeCount === 5) SAFE_RADIUS = 145;
+    if(dodgeCount === 10) SAFE_RADIUS = 175;
+    meterFill.style.width = pct + '%';
+    var idx = Math.min(meterCaptions.length - 1, Math.floor(pct / 20));
+    meterLabel.textContent = 'Love Meter: ' + pct + '% — ' + meterCaptions[idx];
+
+    card.classList.remove('shake');
+    void card.offsetWidth; // restart animation
+    card.classList.add('shake');
+  }
+
+  var milestones = {
+    3: "It's fast... but you're faster 🏃‍♀️",
+    7: "Persistent much? I like that 😏",
+    12: "This NO button has trust issues 😭",
+    18: "Legendary chaser status unlocked 🏆",
+    25: "Okay this is impressive at this point 🔥"
+  };
+  var milestonesShown = {};
+
+  function checkMilestone(){
+    var msg = milestones[dodgeCount];
+    if (msg && !milestonesShown[dodgeCount]){
+      milestonesShown[dodgeCount] = true;
+      var toast = document.createElement('div');
+      toast.className = 'milestone-toast';
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(function(){ toast.remove(); }, 2500);
+      playMilestoneChime();
+    }
+  }
+
+  function getNoRect(){
+    return noBtn.getBoundingClientRect();
+  }
+
+  var lastDodgeTime = 0;
+  var DODGE_COOLDOWN = 150; // ms, avoids jittery back-to-back repositioning
+
+  function clampNoButtonToViewport(){
+    var margin = 40;
+    var w = noBtn.offsetWidth || 120;
+    var h = noBtn.offsetHeight || 54;
+    var rect = getNoRect();
+    var maxLeft = Math.max(margin, window.innerWidth - w - margin);
+    var maxTop = Math.max(margin, window.innerHeight - h - margin);
+    var clampedLeft = Math.min(Math.max(rect.left, margin), maxLeft);
+    var clampedTop = Math.min(Math.max(rect.top, margin), maxTop);
+    if (Math.abs(clampedLeft - rect.left) > 1 || Math.abs(clampedTop - rect.top) > 1){
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = clampedLeft + 'px';
+      noBtn.style.top = clampedTop + 'px';
+      noBtn.style.margin = '0';
+    }
+  }
+
+  // Re-clamp whenever the viewport itself changes size (e.g. entering/exiting fullscreen)
+  window.addEventListener('resize', function(){
+    if (gameStarted) clampNoButtonToViewport();
+  });
+  document.addEventListener('fullscreenchange', function(){
+    if (gameStarted) setTimeout(clampNoButtonToViewport, 60);
+  });
+  // Safety net: continuously make sure the button is on-screen, no matter what caused it to drift
+  setInterval(function(){
+    if (gameStarted) clampNoButtonToViewport();
+  }, 800);
+
+  function moveNoButton(){
+    var now = Date.now();
+    if (now - lastDodgeTime < DODGE_COOLDOWN) return;
+    lastDodgeTime = now;
+
+    var oldRect = getNoRect();
+    var margin = 40; // extra room so the glow/shadow around the button never gets clipped at the edges
+    var w = noBtn.offsetWidth || 120;
+    var h = noBtn.offsetHeight || 54;
+    var maxX = window.innerWidth - w - margin;
+    var maxY = window.innerHeight - h - margin;
+
+    var newX = margin + Math.random() * Math.max(1, (maxX - margin));
+    var newY = margin + Math.random() * Math.max(1, (maxY - margin));
+
+    // safety clamp: guarantees the button always stays fully inside the viewport
+    newX = Math.min(Math.max(newX, margin), window.innerWidth - w - margin);
+    newY = Math.min(Math.max(newY, margin), window.innerHeight - h - margin);
+
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+    noBtn.style.margin = '0';
+
+    noBtn.classList.remove('no-punch');
+    void noBtn.offsetWidth;
+    noBtn.classList.add('no-punch');
+
+    playDodgeSound();
+    spawnTaunt(oldRect.left + oldRect.width / 2, oldRect.top);
+    bumpMeter();
+    checkMilestone();
+  }
+
+  function startGame(){
+    if (gameStarted) return;
+    gameStarted = true;
+    // snap the NO button to its current on-screen spot before switching to fixed positioning
+    var rect = getNoRect();
+    var margin = 40;
+    var clampedX = Math.min(Math.max(rect.left, margin), window.innerWidth - rect.width - margin);
+    var clampedY = Math.min(Math.max(rect.top, margin), window.innerHeight - rect.height - margin);
+
+    // IMPORTANT: move NO out from inside .card. The card has an active CSS "transform"
+    // (used for the 3D tilt effect), and a transform on any ancestor turns that ancestor
+    // into the containing block for position:fixed descendants — which silently breaks
+    // "fixed" and makes the button jump relative to the tilting card instead of the real
+    // screen. Re-parenting to <body> guarantees it's always fixed to the actual viewport.
+    document.body.appendChild(noBtn);
+
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = clampedX + 'px';
+    noBtn.style.top = clampedY + 'px';
+    noBtn.style.margin = '0';
+  }
+
+  function distanceToNo(x, y){
+    var r = getNoRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height / 2;
+    var dx = x - cx;
+    var dy = y - cy;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  document.addEventListener('mousemove', function(e){
+    if (!missionActive) return;
+    if (!gameStarted) startGame();
+    if (distanceToNo(e.clientX, e.clientY) < SAFE_RADIUS){
+      moveNoButton();
+    }
+  });
+
+  // touch support: dodge on touch too
+  noBtn.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    if (!missionActive) return;
+    if (!gameStarted) startGame();
+    moveNoButton();
+  }, { passive:false });
+
+  noBtn.addEventListener('mouseenter', function(){
+    if (!missionActive) return;
+    if (!gameStarted) startGame();
+    moveNoButton();
+  });
+
+  /* ---------------- YES button ---------------- */
+  var messages = [
+    "Yay!! You said YES! 💗🎉",
+    "I knew you'd choose right 😌💕",
+    "Best decision ever!! 🥳💖",
+    "You just made my whole year 🌸"
+  ];
+
+  window.sayYes = function(){
+    if (!missionActive) return;
+    missionActive = false;
+    yesClicks++;
+    resultEl.textContent = messages[Math.min(yesClicks - 1, messages.length - 1)];
+
+    yesBtn.classList.remove('yes-size-1','yes-size-2','yes-size-3');
+    if (yesClicks >= 3) yesBtn.classList.add('yes-size-3');
+    else if (yesClicks === 2) yesBtn.classList.add('yes-size-2');
+    else yesBtn.classList.add('yes-size-1');
+
+    yesBtn.classList.remove('yes-flash');
+    void yesBtn.offsetWidth;
+    yesBtn.classList.add('yes-flash');
+
+    meterFill.style.width = '100%';
+    meterLabel.textContent = 'Love Meter: 100% — mission complete! 💯';
+
+    playYesFanfare();
+    burstHearts();
+    burstConfetti();
+
+    setTimeout(showCertificate, 900);
+  };
+
+  /* ---------------- Love Certificate ---------------- */
+  var certOverlay = document.getElementById('certOverlay');
+  var certDate = document.getElementById('certDate');
+  var certId = document.getElementById('certId');
+  var certFrom = document.getElementById('certFrom');
+  var certTo = document.getElementById('certTo');
+  var playAgainBtn = document.getElementById('playAgainBtn');
+
+  var shareLoveBtn = document.getElementById('shareLoveBtn');
+  var changeNamesBtn = document.getElementById('changeNamesBtn');
+
+  function formattedToday(){
+    var d = new Date();
+    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+
+  function showToast(message){
+    var t = document.createElement('div');
+    t.className = 'milestone-toast';
+    t.textContent = message;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 2500);
+  }
+
+  function showCertificate(){
+    certDate.textContent = formattedToday();
+    certId.textContent = String(1000 + Math.floor(Math.random() * 8999));
+    certOverlay.classList.add('active');
+    playMilestoneChime();
+  }
+
+  playAgainBtn.addEventListener('click', function(){
+    certOverlay.classList.remove('active');
+    missionActive = true;
+    gameStarted = false;
+    btnRow.appendChild(noBtn);
+    noBtn.style.cssText = "position:relative";
+
+    // reset the game state so it can be played again from scratch
+    yesClicks = 0;
+    dodgeCount = 0;
+    SAFE_RADIUS = 110;
+    milestonesShown = {};
+    resultEl.textContent = '';
+    yesBtn.classList.remove('yes-size-1','yes-size-2','yes-size-3','yes-flash');
+    meterFill.style.width = '0%';
+    meterLabel.textContent = 'Love Meter: 0%';
+  });
+
+  changeNamesBtn.addEventListener('click', function(){
+    certFrom.focus();
+    certFrom.select();
+    showToast('Go ahead, make it yours ✏️💗');
+  });
+
+  shareLoveBtn.addEventListener('click', function(){
+    var fromName = certFrom.value.trim() || 'Someone special';
+    var toName = certTo.value.trim() || 'my love';
+    var shareText = fromName + ' 💗 ' + toName + ' are officially in love! — Do You Love Me?';
+
+    if (navigator.share){
+      navigator.share({ title: 'Love Certificate', text: shareText }).catch(function(){ /* user cancelled, no-op */ });
+      return;
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(shareText).then(function(){
+        showToast('Copied to clipboard — share it anywhere! 💌');
+      }).catch(function(){
+        showToast(shareText);
+      });
+    } else {
+      showToast(shareText);
+    }
+  });
+
+  var missionActive = false;
+  var intro = document.getElementById('intro'), form = document.getElementById('inviteForm'), actions = document.getElementById('letterActions');
+  var sender = document.getElementById('sender'), recipient = document.getElementById('recipient'), secret = document.getElementById('secret');
+  var title = document.getElementById('introTitle'), introText = document.getElementById('introText'), status = document.getElementById('inviteStatus');
+  function seal(){
+    if (!sender.value.trim() || !recipient.value.trim()) return;
+    form.hidden = true; actions.hidden = false;
+    title.textContent = 'For ' + recipient.value.trim() + ' 💌';
+    introText.textContent = sender.value.trim() + ' has sent you a secret love mission. Ready to open it?';
+    document.getElementById('copyInvite').hidden = location.protocol === 'file:';
+    status.textContent = location.protocol === 'file:' ? 'Local preview: host this HTML online to share personalized links.' : 'Copy the link to send this invitation.';
+  }
+  form.addEventListener('submit',function(e){e.preventDefault();seal();});
+  var params = new URLSearchParams(location.search);
+  if(params.get('from') && params.get('to')){sender.value=params.get('from').slice(0,22);recipient.value=params.get('to').slice(0,22);secret.value=(params.get('message')||'').slice(0,180);seal();}
+  document.getElementById('copyInvite').onclick=async function(){
+    var url=new URL(location.href);url.search='';url.searchParams.set('from',sender.value.trim());url.searchParams.set('to',recipient.value.trim());if(secret.value.trim())url.searchParams.set('message',secret.value.trim());
+    try{await navigator.clipboard.writeText(url.href);status.textContent='Invitation copied! 💌';}catch(e){window.prompt('Copy your invitation link:',url.href);}
+  };
+  document.getElementById('openLetter').onclick=function(){
+    intro.hidden=true;missionActive=true;certFrom.value=sender.value.trim();certTo.value=recipient.value.trim();
+    document.getElementById('question').textContent=recipient.value.trim()+', do you love '+sender.value.trim()+'?';
+    document.querySelector('.sub').textContent=secret.value.trim()||'A little challenge from '+sender.value.trim()+'! Can you catch the NO button?';
+    playMilestoneChime();
+  };
+  document.getElementById('declineBtn').onclick=function(){missionActive=false;intro.hidden=false;title.textContent='No worries 💗';introText.textContent='Thanks for playing! Every answer is okay.';actions.hidden=true;form.hidden=false;};
+  document.getElementById('printCert').onclick=function(){window.print();};
+  function burstConfetti(){
+    var colors = ['#ff6fa5','#ffd36e','#b35bff','#ff2e7e','#ffffff'];
+    var container = document.getElementById('heartsBurst');
+    for (var i = 0; i < 30; i++){
+      (function(){
+        var piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        var size = 6 + Math.random() * 8;
+        piece.style.width = size + 'px';
+        piece.style.height = (size * 0.4) + 'px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.left = (Math.random() * 100) + 'vw';
+        piece.style.borderRadius = '2px';
+        var duration = 2.6 + Math.random() * 1.8;
+        piece.style.animationDuration = duration + 's';
+        container.appendChild(piece);
+        setTimeout(function(){ piece.remove(); }, duration * 1000 + 200);
+      })();
+    }
+  }
+
+  function burstHearts(){
+    var container = document.getElementById('heartsBurst');
+    var emojis = ['💖','💗','💕','💓','✨','💘'];
+    for (var i = 0; i < 18; i++){
+      (function(){
+        var span = document.createElement('span');
+        span.className = 'heart-piece';
+        span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        span.style.left = (Math.random() * 100) + 'vw';
+        span.style.bottom = '-30px';
+        span.style.fontSize = (16 + Math.random() * 20) + 'px';
+        span.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
+        container.appendChild(span);
+        setTimeout(function(){ span.remove(); }, 4200);
+      })();
+    }
+  }
+})();
+</script>
+</body>
+</html>
